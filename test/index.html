@@ -25,7 +25,7 @@ button{border:0;border-radius:999px;padding:12px 17px;color:#102b36;background:v
 </div><div class="actions"><button id="locate" type="button">◎ Gebruik mijn locatie</button><button class="secondary" id="refresh" type="button">↻ Vernieuw weer</button></div><div id="updated">Nog niet bijgewerkt</div></section>
 <section class="panel"><h2>🏃 Looprichting met wind mee</h2><div class="direction"><div class="compass"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="48" fill="none" stroke="#ffffff35"/><text x="56" y="13" text-anchor="middle" fill="#dce9ec" font-size="9">N</text><text x="100" y="59" text-anchor="middle" fill="#dce9ec" font-size="9">O</text><text x="56" y="108" text-anchor="middle" fill="#dce9ec" font-size="9">Z</text><text x="12" y="59" text-anchor="middle" fill="#dce9ec" font-size="9">W</text><g id="needle"><path d="M56 22 L66 61 L56 55 L46 61 Z" fill="#a8e0c2"/><path d="M56 90 L66 51 L56 57 L46 51 Z" fill="#75c8ee"/></g><circle cx="56" cy="56" r="4" fill="#f3f8f9"/></svg><span class="bearing" id="runAbbr">—</span></div><div><div class="label">Adviesrichting</div><div class="direction-big" id="runDirection">Wordt berekend</div><div class="direction-note" id="directionNote">De windrichting wordt opgehaald.</div></div></div><p class="small" id="windFrom" style="margin:14px 0 0">Windrichting wordt opgehaald…</p></section>
 <section class="panel"><h2>Kledingadvies</h2><p class="clothes" id="clothes">Wordt getoond zodra de temperatuur bekend is.</p><p class="small">Gebaseerd op jouw persoonlijke temperatuurrichtlijnen.</p></section><div id="error" role="alert"></div>
-<section class="panel" id="routes"><h2>🗺️ Kies je hardloopafstand</h2><p class="small">Genereer een rondje vanaf je huidige of opgeslagen locatie. De route volgt wandelpaden en wegen uit OpenStreetMap.</p><div class="route-options"><button class="route-choice active" data-km="5">5 km</button><button class="route-choice" data-km="10">10 km</button><button class="route-choice" data-km="15">15 km</button></div><label for="orsKey" class="small" style="display:block;margin:12px 0 6px">OpenRouteService API-sleutel</label><div class="actions" style="margin-top:0"><input id="orsKey" type="password" autocomplete="off" placeholder="Plak hier je persoonlijke API-sleutel" style="min-width:0;flex:1;border:1px solid #ffffff35;border-radius:12px;padding:12px;background:#0b252f;color:#f3f8f9;font-size:14px"><button class="secondary" id="saveOrsKey" type="button">Opslaan</button></div><p class="small" style="margin:7px 0 12px">Gratis API-sleutel nodig. De sleutel wordt alleen in deze browser opgeslagen en niet in GitHub-code. <a href="https://openrouteservice.org/dev/#/signup" target="_blank" rel="noopener" style="color:inherit">Vraag hier een sleutel aan</a>.</p><button id="makeRoute" type="button">Genereer route</button><div id="routeMap" aria-label="Kaart met hardlooproute"></div><div class="route-info" id="routeInfo">Voer je gratis ORS API-sleutel in, kies 5, 10 of 15 km en genereer een rondje vanaf je opgeslagen locatie.</div><p class="small">Kaartgegevens © <a href="https://www.openstreetmap.org/copyright" style="color:inherit">OpenStreetMap-bijdragers</a>. Routes via OpenRouteService. Controleer de route ter plaatse: paden, oversteekplaatsen en toegankelijkheid kunnen veranderen.</p></section><footer>Weergegevens via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> · Automatische update iedere 15 minuten</footer></main>
+<section class="panel" id="routes"><h2>🗺️ Kies je hardloopafstand</h2><p class="small">Genereer een rondje vanaf je huidige of opgeslagen locatie. De route volgt wandelpaden en wegen uit OpenStreetMap.</p><div class="route-options"><button class="route-choice active" data-km="5">5 km</button><button class="route-choice" data-km="10">10 km</button><button class="route-choice" data-km="15">15 km</button></div><button id="makeRoute" type="button">Genereer route</button><div id="routeMap" aria-label="Kaart met hardlooproute"></div><div class="route-info" id="routeInfo">Kies 5, 10 of 15 km en genereer zonder API-sleutel een rondje vanaf je opgeslagen locatie.</div><p class="small">Kaartgegevens © <a href="https://www.openstreetmap.org/copyright" style="color:inherit">OpenStreetMap-bijdragers</a>. Routes via Valhalla en OpenStreetMap. Controleer de route ter plaatse: paden, oversteekplaatsen en toegankelijkheid kunnen veranderen.</p></section><footer>Weergegevens via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> · Automatische update iedere 15 minuten</footer></main>
 <script>
 (()=>{const $=id=>document.getElementById(id);const fallback={lat:53.2012,lon:5.7999,label:"Leeuwarden (standaardlocatie)"};let place={...fallback};try{const saved=localStorage.getItem("hardloopweer-location");if(saved){const p=JSON.parse(saved);if(Number.isFinite(p.lat)&&Number.isFinite(p.lon)){place={lat:p.lat,lon:p.lon,label:"Jouw opgeslagen locatie"};$("locate").hidden=true;}}}catch(e){}const dirs=["Noord","Noordoost","Oost","Zuidoost","Zuid","Zuidwest","West","Noordwest"],abbr=["N","NO","O","ZO","Z","ZW","W","NW"];
 function direction(deg){let i=Math.round((((deg%360)+360)%360)/45)%8;return{name:dirs[i],abbr:abbr[i],index:i}}
@@ -44,88 +44,76 @@ function loadLeaflet(){if(window.L)return Promise.resolve();return new Promise((
 function initMap(){if(!window.L)return;routeMap=L.map("routeMap").setView([place.lat,place.lon],13);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap-bijdragers"}).addTo(routeMap);routeMap.setView([place.lat,place.lon],13);setTimeout(()=>routeMap.invalidateSize(),250)}
 
 let routeGeneration=0;
-function getOrsKey(){try{return localStorage.getItem("readytorun-ors-key")||""}catch(e){return ""}}
-function saveOrsKey(){const value=$("orsKey").value.trim();if(!value){$("routeInfo").textContent="Vul eerst je OpenRouteService API-sleutel in.";return}try{localStorage.setItem("readytorun-ors-key",value);$("routeInfo").textContent="API-sleutel opgeslagen in deze browser. Je kunt nu een rondje genereren."}catch(e){$("routeInfo").textContent="Opslaan in deze browser is niet gelukt. Controleer je browserinstellingen."}}
-$("orsKey").value=getOrsKey();
-$("saveOrsKey").addEventListener("click",saveOrsKey);
-
+function decodePolyline6(encoded){
+ let index=0,lat=0,lng=0,points=[];
+ while(index<encoded.length){
+  let result=0,shift=0,b;
+  do{b=encoded.charCodeAt(index++)-63;result|=(b&0x1f)<<shift;shift+=5}while(b>=0x20);
+  lat+=(result&1)?~(result>>1):(result>>1);
+  result=0;shift=0;
+  do{b=encoded.charCodeAt(index++)-63;result|=(b&0x1f)<<shift;shift+=5}while(b>=0x20);
+  lng+=(result&1)?~(result>>1):(result>>1);
+  points.push([lng/1e6,lat/1e6]);
+ }
+ return points;
+}
 function routeOverlapRatio(coords){
- const R=6371000,lat0=place.lat*Math.PI/180,cos=Math.cos(lat0),cell=12;
- const samples=[];let travelled=0;
+ const R=6371000,cos=Math.cos(place.lat*Math.PI/180),cell=12,seen=new Map();let total=0,repeated=0,along=0;
  for(let i=1;i<coords.length;i++){
-  const a=coords[i-1],b=coords[i];
-  const dx=(b[0]-a[0])*Math.PI/180*R*cos,dy=(b[1]-a[1])*Math.PI/180*R;
-  const len=Math.hypot(dx,dy);if(len<0.5)continue;
-  const count=Math.max(1,Math.ceil(len/8));
-  for(let j=0;j<count;j++){
-   const t=(j+0.5)/count;
-   samples.push({x:((a[0]+(b[0]-a[0])*t)*Math.PI/180*R*cos),y:((a[1]+(b[1]-a[1])*t)*Math.PI/180*R),along:travelled+len*t});
-  }
-  travelled+=len;
+  const a=coords[i-1],b=coords[i],dx=(b[0]-a[0])*Math.PI/180*R*cos,dy=(b[1]-a[1])*Math.PI/180*R,len=Math.hypot(dx,dy);
+  if(len<.5)continue;const count=Math.max(1,Math.ceil(len/8));
+  for(let j=0;j<count;j++){const t=(j+.5)/count,x=(a[0]+(b[0]-a[0])*t)*Math.PI/180*R*cos,y=(a[1]+(b[1]-a[1])*t)*Math.PI/180*R,key=Math.floor(x/cell)+","+Math.floor(y/cell),old=seen.get(key);total+=8;if(old!==undefined&&Math.abs(along+len*t-old)>25)repeated+=8;else if(old===undefined)seen.set(key,along+len*t);}
+  along+=len;
  }
- const visited=new Map();let repeated=0;
- for(const p of samples){
-  const gx=Math.floor(p.x/cell),gy=Math.floor(p.y/cell),key=gx+","+gy;
-  const previous=visited.get(key);
-  if(previous!==undefined&&Math.abs(p.along-previous)>25)repeated+=8;
-  else if(previous===undefined)visited.set(key,p.along);
- }
- return travelled?Math.min(1,repeated/travelled):1;
+ return total?Math.min(1,repeated/total):1;
+}
+function destination(lat,lon,meters,bearing){
+ const R=6371000,br=bearing*Math.PI/180,p1=lat*Math.PI/180,l1=lon*Math.PI/180,d=meters/R;
+ const p2=Math.asin(Math.sin(p1)*Math.cos(d)+Math.cos(p1)*Math.sin(d)*Math.cos(br));
+ const l2=l1+Math.atan2(Math.sin(br)*Math.sin(d)*Math.cos(p1),Math.cos(d)-Math.sin(p1)*Math.sin(p2));
+ return [p2*180/Math.PI,((l2*180/Math.PI+540)%360)-180];
 }
 async function generateRoute(){
  const btn=$("makeRoute");btn.disabled=true;btn.textContent="Rondjes zoeken…";
  try{
   if(!window.L||!routeMap)throw Error("De kaart is nog niet klaar. Probeer opnieuw.");
-  const apiKey=getOrsKey();if(!apiKey)throw Error("Vul eerst je OpenRouteService API-sleutel in en klik op Opslaan.");
-  const target=selectedKm*1000,tolerance=1000,attempt=++routeGeneration;
-  const seeds=Array.from({length:6},(_,i)=>((Date.now()+attempt*7919+i*104729)%2147483646)+1);
-  let best=null,failures=[];
-  $("routeInfo").textContent="OpenRouteService zoekt 6 verschillende wandelrondjes…";
-  for(let i=0;i<seeds.length;i++){
-   const body={coordinates:[[place.lon,place.lat]],instructions:false,elevation:false,geometry_simplify:false,options:{round_trip:{length:target,points:10,seed:seeds[i]}}};
+  const target=selectedKm*1000,attempt=++routeGeneration,angle=(attempt*67+Math.random()*360)%360;
+  const radii=[.72,.84,.96,1.08,1.2],bestCandidates=[];let lastError="";
+  $("routeInfo").textContent="Valhalla zoekt wandelroutes zonder API-sleutel…";
+  for(let n=0;n<radii.length;n++){
+   if(n>0)await new Promise(resolve=>setTimeout(resolve,1100));
+   const radius=target/(2*Math.PI+1)*radii[n],bearing=angle+n*53;
+   const locations=[{lat:place.lat,lon:place.lon}];
+   for(let j=0;j<4;j++){const p=destination(place.lat,place.lon,radius,(bearing+j*90)%360);locations.push({lat:p[0],lon:p[1]});}
+   locations.push({lat:place.lat,lon:place.lon});
+   const body={locations,costing:"pedestrian",units:"kilometers",shape_format:"polyline6",directions_options:{units:"kilometers"},costing_options:{pedestrian:{walking_speed:8.5,shortest:true}}};
    try{
-    const response=await fetch("https://api.openrouteservice.org/v2/directions/foot-walking/geojson",{method:"POST",headers:{"Authorization":apiKey,"Content-Type":"application/json","Accept":"application/geo+json, application/json"},body:JSON.stringify(body)});
-    const payload=await response.json().catch(()=>({}));
-    if(!response.ok){
-     const detail=payload.error?.message||payload.error||payload.message||("HTTP "+response.status);
-     if(response.status===401||response.status===403)throw Error("OpenRouteService accepteert deze API-sleutel niet. Controleer of de sleutel actief is.");
-     if(response.status===429)throw Error("De limiet van je OpenRouteService-account is bereikt. Probeer later opnieuw.");
-     failures.push(String(detail));continue;
-    }
-    const feature=payload.features?.[0],coords=feature?.geometry?.coordinates;
-    const meters=feature?.properties?.summary?.distance;
-    if(!Array.isArray(coords)||coords.length<10||!Number.isFinite(meters))continue;
-    const first=coords[0],last=coords[coords.length-1];
-    const endpointGap=Math.hypot((first[0]-last[0])*111320*Math.cos(place.lat*Math.PI/180),(first[1]-last[1])*111320);
-    if(endpointGap>30)continue;
-    const km=meters/1000,overlap=routeOverlapRatio(coords),distanceError=Math.abs(km-selectedKm);
-    const score=distanceError+(overlap*selectedKm*1.5);
-    const candidate={coords,km,overlap,score,seed:seeds[i]};
-    if(!best||candidate.score<best.score)best=candidate;
-    $("routeInfo").textContent="Rondje "+(i+1)+" van "+seeds.length+" gecontroleerd…";
-   }catch(error){
-    if(error.message.includes("API-sleutel")||error.message.includes("limiet"))throw error;
-    failures.push(error.message);
-   }
+    const response=await fetch("https://valhalla1.openstreetmap.de/route",{method:"POST",headers:{"Content-Type":"application/json","X-Client-Id":"ReadyToRun-GitHubPages"},body:JSON.stringify(body)});
+    if(!response.ok){lastError=response.status===429?"De openbare router is tijdelijk druk (limiet bereikt).":("Router gaf foutcode "+response.status);continue;}
+    const data=await response.json(),trip=data.trip;if(!trip?.legs?.length)continue;
+    const coords=trip.legs.flatMap((leg,i)=>{const pts=decodePolyline6(leg.shape);return i?pts.slice(1):pts;});
+    if(coords.length<10)continue;
+    const first=coords[0],last=coords[coords.length-1],gap=Math.hypot((first[0]-last[0])*111320*Math.cos(place.lat*Math.PI/180),(first[1]-last[1])*111320);
+    if(gap>30)continue;
+    const km=trip.summary.length,overlap=routeOverlapRatio(coords),error=Math.abs(km-selectedKm);
+    bestCandidates.push({coords,km,overlap,score:error+overlap*selectedKm*1.5});
+    $("routeInfo").textContent="Routevariant "+(n+1)+" van "+radii.length+" gecontroleerd…";
+   }catch(e){lastError=e.message;}
   }
-  if(!best){
-   const suffix=failures.length?" ("+failures[0]+")":"";
-   throw Error("OpenRouteService kon geen bruikbaar wandelrondje maken. Controleer je locatie en probeer opnieuw."+suffix);
-  }
-  if(Math.abs(best.km-selectedKm)>tolerance){
-   throw Error("De beste gevonden route is "+best.km.toFixed(2)+" km. Dat valt buiten de gekozen marge van "+(selectedKm-1)+"–"+(selectedKm+1)+" km. Er is geen route getoond; probeer opnieuw voor andere varianten.");
-  }
+  if(!bestCandidates.length)throw Error("Valhalla kon geen rondje berekenen. "+(lastError||"Probeer opnieuw of kies een andere afstand."));
+  bestCandidates.sort((a,b)=>a.score-b.score);const best=bestCandidates[0];
+  if(Math.abs(best.km-selectedKm)>1)throw Error("De beste gevonden route is "+best.km.toFixed(2)+" km. Dat valt buiten de marge van "+(selectedKm-1)+"–"+(selectedKm+1)+" km. Probeer opnieuw voor een andere variant.");
   const latlngs=best.coords.map(p=>[p[1],p[0]]);
   if(routeLayer)routeMap.removeLayer(routeLayer);if(startMarker)routeMap.removeLayer(startMarker);
   routeLayer=L.polyline(latlngs,{color:"#159b78",weight:5,opacity:.92}).addTo(routeMap);
   startMarker=L.marker([place.lat,place.lon]).addTo(routeMap).bindPopup("Start / finish");
   routeMap.fitBounds(routeLayer.getBounds(),{padding:[24,24]});
-  const overlapText=best.overlap<0.025?"nauwelijks dubbele stukken":best.overlap<0.08?"een klein beetje overlap":"enige overlap";
-  $("routeInfo").textContent="Rondje: "+best.km.toFixed(2)+" km (gekozen: "+selectedKm+" km). ORS-ronde via wandelpaden; "+overlapText+" (geschat "+Math.round(best.overlap*100)+"%). Start en finish zijn gecontroleerd. De afstand is maximaal 1 km afwijkend.";
- }catch(e){$("routeInfo").textContent=e.message+" Controleer je API-sleutel of probeer een andere variant."}
+  const overlapText=best.overlap<.025?"nauwelijks dubbele stukken":best.overlap<.08?"een klein beetje overlap":"enige overlap";
+  $("routeInfo").textContent="Rondje: "+best.km.toFixed(2)+" km (gekozen: "+selectedKm+" km). Valhalla-wandelroute; "+overlapText+" (geschat "+Math.round(best.overlap*100)+"%). Start en finish gecontroleerd. Maximaal 1 km afwijking.";
+ }catch(e){$("routeInfo").textContent=e.message+" Probeer later opnieuw als de openbare router tijdelijk niet beschikbaar is."}
  finally{btn.disabled=false;btn.textContent="Genereer route"}
 }
 document.querySelectorAll(".route-choice").forEach(b=>b.addEventListener("click",()=>{selectedKm=Number(b.dataset.km);document.querySelectorAll(".route-choice").forEach(x=>x.classList.toggle("active",x===b));}));
 $("makeRoute").addEventListener("click",generateRoute);
-$("locate").addEventListener("click",locate);$("refresh").addEventListener("click",load);$("locationLabel").textContent=place.label==="Jouw opgeslagen locatie"?"Jouw opgeslagen locatie":"Standaardlocatie: Leeuwarden · stel je locatie één keer in";load();loadLeaflet().then(()=>{initMap();$("routeInfo").textContent="Kaart geladen. Vul je ORS API-sleutel in en kies een afstand om een rondje te genereren."}).catch(err=>{$("routeInfo").textContent=err.message+" De weerfunctie blijft beschikbaar; probeer eventueel een andere browser of schakel een contentblocker tijdelijk uit."});setInterval(load,900000)})();
+$("locate").addEventListener("click",locate);$("refresh").addEventListener("click",load);$("locationLabel").textContent=place.label==="Jouw opgeslagen locatie"?"Jouw opgeslagen locatie":"Standaardlocatie: Leeuwarden · stel je locatie één keer in";load();loadLeaflet().then(()=>{initMap();$("routeInfo").textContent="Kaart geladen. Kies een afstand om een rondje te genereren."}).catch(err=>{$("routeInfo").textContent=err.message+" De weerfunctie blijft beschikbaar; probeer eventueel een andere browser of schakel een contentblocker tijdelijk uit."});setInterval(load,900000)})();
 </script></body></html>
