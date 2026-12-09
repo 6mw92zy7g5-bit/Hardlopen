@@ -16,7 +16,7 @@
 .hero-art{height:clamp(170px,27vw,260px);max-width:900px;margin:32px auto 0;overflow:hidden;border:1px solid #e6ddce;position:relative;background:linear-gradient(120deg,#e9e1d4,#f5efe5 48%,#d4d0bd)}.hero-art svg{width:100%;height:100%;display:block}
 .section{padding:32px 0}.section-head{text-align:center;margin-bottom:23px}.section-head h2{font:400 36px "Playfair Display",serif;margin:4px 0}.section-head p{margin:0;color:var(--muted);font-size:13px}
 .progress-wrap{background:#eee8dd;padding:17px 20px;margin:0 auto 28px;max-width:520px;text-align:center}.progress-label{font:italic 19px "Playfair Display",serif}.progress-track{height:5px;background:#d9d0c2;margin:11px 0 6px;border-radius:10px;overflow:hidden}.progress-fill{height:100%;width:0;background:var(--sage);transition:width .25s}.progress-count{font-size:11px;color:var(--muted)}
-.category-title{font:italic 26px "Playfair Display",serif;margin:30px 0 13px;color:#61594d}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.gift{background:var(--white);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-width:0;transition:transform .2s,opacity .2s}.gift:hover{transform:translateY(-2px)}.gift-top{height:145px;display:grid;place-items:center;background:linear-gradient(135deg,#e9e2d5,#f5f0e7);color:#9a896e}.gift-top svg{width:68px;height:68px;stroke:currentColor;fill:none;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}.gift-body{padding:16px;display:flex;flex-direction:column;flex:1}.gift h3{font:500 20px "Playfair Display",serif;margin:0 0 5px}.gift p{font-size:12px;color:var(--muted);margin:0 0 14px;flex:1}.gift button{border:1px solid #b9a789;background:transparent;color:#66583f;padding:10px 12px;font-size:12px;letter-spacing:.035em;cursor:pointer;transition:.2s}.gift button:hover:not(:disabled){background:#eee7db}.gift button:disabled{cursor:default;background:#efede7;border-color:#e4ded3;color:#928a7d}.gift.taken{opacity:.76}.gift.taken .gift-top{background:#e8e7df}.gift.taken button{background:var(--sage);color:#fff;border-color:var(--sage)}
+.category-title{font:italic 26px "Playfair Display",serif;margin:30px 0 13px;color:#61594d}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.gift{background:var(--white);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-width:0;transition:transform .2s,opacity .2s}.gift:hover{transform:translateY(-2px)}.gift-top{height:145px;display:grid;place-items:center;background:linear-gradient(135deg,#e9e2d5,#f5f0e7);color:#9a896e}.gift-top svg{width:68px;height:68px;stroke:currentColor;fill:none;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}.gift-body{padding:16px;display:flex;flex-direction:column;flex:1}.gift h3{font:500 20px "Playfair Display",serif;margin:0 0 5px}.gift p{font-size:12px;color:var(--muted);margin:0 0 14px;flex:1}.gift-link{display:inline-block;align-self:flex-start;margin:-5px 0 12px;color:#8c754f;font-size:11px;text-decoration:underline;text-underline-offset:3px}.gift button{border:1px solid #b9a789;background:transparent;color:#66583f;padding:10px 12px;font-size:12px;letter-spacing:.035em;cursor:pointer;transition:.2s}.gift button:hover:not(:disabled){background:#eee7db}.gift button:disabled{cursor:default;background:#efede7;border-color:#e4ded3;color:#928a7d}.gift.taken{opacity:.76}.gift.taken .gift-top{background:#e8e7df}.gift.taken button{background:var(--sage);color:#fff;border-color:var(--sage)}
 .cash-note{max-width:700px;margin:36px auto 0;padding:27px 24px;text-align:center;background:#f0ebe2;border:1px solid var(--line)}.cash-note .heart{color:var(--gold);font-size:21px}.cash-note h3{font:italic 26px "Playfair Display",serif;margin:5px 0 8px}.cash-note p{font-size:13px;color:var(--muted);margin:0 auto;max-width:530px}.footer{text-align:center;padding:36px 0 48px;color:var(--muted);font:italic 19px "Playfair Display",serif}.footer span{font:500 11px "DM Sans",sans-serif;letter-spacing:.17em}
 .status{font-size:11px;color:var(--muted);text-align:center;min-height:20px;margin:13px 0}.setup{max-width:680px;margin:0 auto 25px;padding:13px 16px;background:#f2e9da;border:1px solid #dfcfb4;color:#65563f;font-size:12px;display:none}.setup strong{display:block;font:500 17px "Playfair Display",serif;margin-bottom:3px}.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#454b3e;color:white;padding:11px 17px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:5;max-width:calc(100% - 30px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -83,28 +83,34 @@ if(!Object.values(emailConfig).some(v=>v.startsWith("VUL_HIER"))){
  emailjs.init({publicKey:emailConfig.publicKey,blockHeadless:true,limitRate:{id:"wedding-gift-confirmation",throttle:10000}});
 }
 const gifts = [
- {id:"servies",category:"Our Home",title:"Een mooi servies",description:"Voor lange avonden tafelen met familie en vrienden."},
- {id:"glaswerk",category:"Our Home",title:"Bijzonder glaswerk",description:"Om samen te proosten op alle mooie momenten."},
- {id:"linnen",category:"Our Home",title:"Luxe beddengoed",description:"Een beetje extra comfort voor ons thuis."},
- {id:"serveerplank",category:"Our Home",title:"Een houten serveerplank",description:"Voor borrelavonden en gezellige etentjes."},
- {id:"lamp",category:"Our Home",title:"Een sfeervolle lamp",description:"Voor een warm en gezellig thuis."},
- {id:"kunst",category:"Our Home",title:"Een kunstwerk voor aan de muur",description:"Een blijvende herinnering aan deze bijzondere tijd."},
+ {id:"bijbelkaarten",category:"Our Home",title:"Bijbelkaarten en grafieken",description:"Rose Book of Bible Charts, Maps & Time Lines.",link:"https://www.bol.com/nl/nl/p/rose-book-of-bible-charts-maps-time-lines-vol-1/1001004006585491/"},
+ {id:"rvs-pannen",category:"Our Home",title:"RVS-pannen",description:"Een mooie pannenset voor onze keuken."},
+ {id:"weckpotten",category:"Our Home",title:"IKEA-weckpotten",description:"Handige glazen potten om voorraad in te bewaren."},
+ {id:"linnen-beddengoed",category:"Our Home",title:"Linnen beddengoed (1x)",description:"Door Jona uit te zoeken."},
+ {id:"koffiekopjes",category:"Our Home",title:"Koffiekopjes",description:"Door Marijke uit te zoeken."},
+ {id:"koelbox",category:"Our Home",title:"Koelbox",description:"Voor gezellige dagen en avonturen onderweg."},
+ {id:"bessenwaskom",category:"Our Home",title:"Keramische bessenwaskom",description:"Om vers fruit mooi te wassen en serveren."},
+ {id:"kruidenpotjes",category:"Our Home",title:"Fancy kruidenpotjes",description:"Door Marijke uit te zoeken."},
+ {id:"wijn-vacuumpomp",category:"Our Home",title:"Wijn-vacuümpomp",description:"Een handige wijnpomp met vacuümstop.",link:"https://mijn-wijnkoelkast.nl/collections/wijnaccessoires/products/wijn-vacuumpomp-vacu-vin-wijnstopper-pomp"},
+ {id:"peper-zoutmolen",category:"Our Home",title:"Peper- en zoutmolen",description:"Een mooi duo voor op tafel."},
  {id:"overnachting",category:"Our Adventures",title:"Een romantische overnachting",description:"Een nachtje weg om samen nieuwe herinneringen te maken."},
  {id:"diner",category:"Our Adventures",title:"Een bijzonder diner",description:"Een avond uitgebreid genieten met z'n tweeën."},
- {id:"uitstapje",category:"Our Adventures",title:"Een dagje samen op avontuur",description:"Een leuke ervaring op een plek die we nog niet kennen."},
- {id:"reis",category:"Our Adventures",title:"Een bijdrage aan onze reis",description:"Voor een bijzondere bestemming en mooie herinneringen."}
+ {id:"uitstapje",category:"Our Adventures",title:"Een dagje samen op avontuur",description:"Een leuke ervaring op een plek die we nog niet kennen."}
 ];
 const icons={
-servies:'<path d="M15 3v7M12 3v4a3 3 0 0 0 6 0V3M15 10v11M5 3v7a3 3 0 0 0 6 0V3M8 10v11"/>',
-glaswerk:'<path d="M6 3h12l-1 8a5 5 0 0 1-10 0L6 3ZM12 16v5M8 21h8"/>',
-linnen:'<path d="M3 7h18v14H3zM3 12h18M8 7V4h8v3M7 16h4"/>',
-serveerplank:'<path d="M5 5h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3ZM8 10h8M8 14h5"/>',
-lamp:'<path d="M8 20h8M9 17h6l1-3a7 7 0 1 0-8 0l1 3ZM12 2v2"/>',
-kunst:'<path d="M3 4h18v16H3zM7 16l4-5 3 3 2-2 3 4M8 8h.01"/>',
+bijbelkaarten:'<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21V4.5ZM4 5h13M9 7h7M9 10h7M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/>',
+"rvs-pannen":'<path d="M4 9h16l-1 11H5L4 9ZM2 9h20M8 5h8M10 2h4M7 13h10"/>',
+weckpotten:'<path d="M6 5h12v2H6zM7 7h10v13H7zM5 5h14M9 10h6M9 13h6M9 16h4"/>',
+"linnen-beddengoed":'<path d="M3 19V8M3 15h18v4M3 11h18M6 11V8a3 3 0 0 1 3-3h3a3 3 0 0 1 3 3v3M18 5l2 2-2 2"/>',
+koffiekopjes:'<path d="M4 8h13v9a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8ZM17 10h2a2 2 0 0 1 0 4h-2M7 4c-1-1 1-2 0-3M12 4c-1-1 1-2 0-3"/>',
+koelbox:'<path d="M3 8h18v12H3zM2 8l2-4h16l2 4M8 4V2h8v2M7 12h10M7 16h.01M17 16h.01"/>',
+bessenwaskom:'<path d="M3 10h18l-2 9H5l-2-9ZM2 10h20M7 7c1-3 3-4 5-4s4 1 5 4M9 14h.01M12 14h.01M15 14h.01"/>',
+kruidenpotjes:'<path d="M6 7h12v14H6zM5 7h14M8 4h8v3H8zM9 11h6M9 15h6M9 18h3"/>',
+"wijn-vacuumpomp":'<path d="M9 3h6v4H9zM10 7v5l-3 3v6h10v-6l-3-3V7M7 15h10M11 3V1h2v2"/>',
+"peper-zoutmolen":'<path d="M7 8h10l-1 13H8L7 8ZM9 8V5a3 3 0 0 1 6 0v3M12 2v3M10 13h4M10 17h4"/>',
 overnachting:'<path d="M3 20V5M3 16h18v4M3 11h18v5M7 11V8h5a3 3 0 0 1 3 3"/>',
 diner:'<path d="M4 3v7a3 3 0 0 0 6 0V3M7 13v8M17 3v18M17 3c-3 3-3 8 0 10"/>',
-uitstapje:'<path d="M3 18 9 5l4 8 3-5 5 10H3ZM9 5l2-2M16 8l2-3"/>',
-reis:'<path d="M3 12h18M12 3v18M5 5l14 14M19 5 5 19"/>'
+uitstapje:'<path d="M3 18 9 5l4 8 3-5 5 10H3ZM9 5l2-2M16 8l2-3"/>'
 };
 const list=document.getElementById("gift-list"),statusEl=document.getElementById("status"),setupEl=document.getElementById("setup");
 const checked={};let database=null,ready=false,selectedGift=null;
@@ -132,7 +138,7 @@ function render(){
  const categories=[...new Set(gifts.map(g=>g.category))];
  list.innerHTML=categories.map(cat=>'<section><h3 class="category-title">'+cat+'</h3><div class="cards">'+gifts.filter(g=>g.category===cat).map(g=>{
  const taken=checked[g.id]===true;
- return '<article class="gift '+(taken?'taken':'')+'"><div class="gift-top"><svg viewBox="0 0 24 24" aria-hidden="true">'+icons[g.id]+'</svg></div><div class="gift-body"><h3>'+g.title+'</h3><p>'+g.description+'</p><button data-gift="'+g.id+'" '+(!ready||taken?'disabled':'')+'>'+ (taken?'✓ Al afgestreept':'Dit cadeau geef ik')+'</button></div></article>';
+ return '<article class="gift '+(taken?'taken':'')+'"><div class="gift-top"><svg viewBox="0 0 24 24" aria-hidden="true">'+icons[g.id]+'</svg></div><div class="gift-body"><h3>'+g.title+'</h3><p>'+g.description+'</p>'+(g.link?'<a class="gift-link" href="'+g.link+'" target="_blank" rel="noopener noreferrer">Bekijk voorbeeld ↗</a>':'')+'<button data-gift="'+g.id+'" '+(!ready||taken?'disabled':'')+'>'+ (taken?'✓ Al afgestreept':'Dit cadeau geef ik')+'</button></div></article>';
  }).join('')+'</div></section>').join('');
  const total=gifts.length,done=gifts.filter(g=>checked[g.id]===true).length;
  document.getElementById("count").textContent=done+" van "+total+" cadeaus afgestreept";
