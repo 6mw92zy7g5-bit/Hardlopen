@@ -77,7 +77,7 @@ const firebaseConfig = {
   appId: "1:364197014599:web:331127728b66cf31cc1562"
 };
 // Vul deze drie waarden in nadat EmailJS is ingesteld (zie SETUP.md).
-const emailConfig={serviceId:"VUL_HIER_SERVICE_ID_IN",templateId:"VUL_HIER_TEMPLATE_ID_IN",publicKey:"VUL_HIER_PUBLIC_KEY_IN"};
+const emailConfig={serviceId:"service_4lbctyy",templateId:"template_2rcw57i",publicKey:"SVmughZFAyOkT0voN"};
 // Extra bescherming voor de publieke website. Dit vervangt geen server-side domeinallowlist.
 if(!Object.values(emailConfig).some(v=>v.startsWith("VUL_HIER"))){
  emailjs.init({publicKey:emailConfig.publicKey,blockHeadless:true,limitRate:{id:"wedding-gift-confirmation",throttle:10000}});
