@@ -90,7 +90,8 @@ De website vraagt nu eerst om een e-mailadres. Het cadeau wordt pas na het beves
    ```
 
 10. Vervang de drie invulvelden door je eigen EmailJS-waarden en commit de wijziging.
-11. Controleer in EmailJS bij de beveiligings-/allowlistinstellingen of het domein `6mw92zy7g5-bit.github.io` als toegestane website-origin is ingesteld, indien die beperking voor je account actief is.
+11. Het gratis EmailJS-abonnement bevat geen Domain Allowlist. Je hoeft daarom bij **Domains** niets in te vullen; deze allowlist is een betaalde functie. De website schakelt wel extra SDK-bescherming in: headless browsers worden geweigerd en vanuit dezelfde pagina wordt maximaal één e-mailverzoek per 10 seconden toegestaan. Dit zijn aanvullende drempels, geen vervanging voor een server-side domeinallowlist.
+12. **Aanbevolen extra bescherming: reCAPTCHA v2.** Maak een reCAPTCHA v2-checkbox aan via https://www.google.com/recaptcha/admin en voeg het domein `6mw92zy7g5-bit.github.io` toe. Open daarna de EmailJS-template, ga naar **Settings**, schakel **Enable reCAPTCHA V2 verification** in en volg de actuele EmailJS-instructies om de site key aan de website en de secret key aan de template te koppelen: https://www.emailjs.com/docs/user-guide/adding-captcha-verification/. Zet de secret key nooit in GitHub of HTML.
 
 **Belangrijk:** gebruik alleen de EmailJS Public Key in de website. Zet nooit een private key, wachtwoord of geheime server-token in de HTML. Test de werking eerst zelf met een eigen e-mailadres.
 
