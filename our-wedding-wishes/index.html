@@ -19,6 +19,9 @@
 .category-title{font:italic 26px "Playfair Display",serif;margin:30px 0 13px;color:#61594d}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.gift{background:var(--white);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-width:0;transition:transform .2s,opacity .2s}.gift:hover{transform:translateY(-2px)}.gift-top{height:145px;display:grid;place-items:center;background:linear-gradient(135deg,#e9e2d5,#f5f0e7);color:#9a896e}.gift-top svg{width:68px;height:68px;stroke:currentColor;fill:none;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}.gift-body{padding:16px;display:flex;flex-direction:column;flex:1}.gift h3{font:500 20px "Playfair Display",serif;margin:0 0 5px}.gift p{font-size:12px;color:var(--muted);margin:0 0 14px;flex:1}.gift button{border:1px solid #b9a789;background:transparent;color:#66583f;padding:10px 12px;font-size:12px;letter-spacing:.035em;cursor:pointer;transition:.2s}.gift button:hover:not(:disabled){background:#eee7db}.gift button:disabled{cursor:default;background:#efede7;border-color:#e4ded3;color:#928a7d}.gift.taken{opacity:.76}.gift.taken .gift-top{background:#e8e7df}.gift.taken button{background:var(--sage);color:#fff;border-color:var(--sage)}
 .cash-note{max-width:700px;margin:36px auto 0;padding:27px 24px;text-align:center;background:#f0ebe2;border:1px solid var(--line)}.cash-note .heart{color:var(--gold);font-size:21px}.cash-note h3{font:italic 26px "Playfair Display",serif;margin:5px 0 8px}.cash-note p{font-size:13px;color:var(--muted);margin:0 auto;max-width:530px}.footer{text-align:center;padding:36px 0 48px;color:var(--muted);font:italic 19px "Playfair Display",serif}.footer span{font:500 11px "DM Sans",sans-serif;letter-spacing:.17em}
 .status{font-size:11px;color:var(--muted);text-align:center;min-height:20px;margin:13px 0}.setup{max-width:680px;margin:0 auto 25px;padding:13px 16px;background:#f2e9da;border:1px solid #dfcfb4;color:#65563f;font-size:12px;display:none}.setup strong{display:block;font:500 17px "Playfair Display",serif;margin-bottom:3px}.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#454b3e;color:white;padding:11px 17px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:5;max-width:calc(100% - 30px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.modal-backdrop{position:fixed;inset:0;background:#29251f99;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.modal-backdrop.open{display:flex}.modal{width:min(100%,440px);background:var(--white);border:1px solid var(--line);box-shadow:0 20px 70px #0003;padding:28px;position:relative}.modal h2{font:400 30px "Playfair Display",serif;margin:0 0 7px}.modal p{font-size:13px;color:var(--muted);margin:0 0 18px}.modal label{display:block;font-size:12px;color:#62594d;margin-bottom:7px}.modal input{width:100%;padding:12px;border:1px solid #cfc4b3;background:#fffefa;font:14px "DM Sans",sans-serif;color:var(--ink)}.modal-actions{display:flex;gap:10px;margin-top:18px}.modal-actions button{flex:1;padding:11px;border:1px solid #b9a789;background:transparent;color:#66583f;cursor:pointer;font:12px "DM Sans",sans-serif}.modal-actions button.primary{background:var(--sage);border-color:var(--sage);color:#fff}.modal-actions button:disabled{opacity:.55;cursor:wait}.modal-error{font-size:12px;color:#9b453c;min-height:18px;margin-top:8px}.modal-close{position:absolute;right:13px;top:10px;border:0;background:none;color:var(--muted);font-size:23px;cursor:pointer}
+
 @media(max-width:720px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.gift-top{height:120px}.gift-body{padding:13px}.gift h3{font-size:18px}.hero-art{height:180px}.section{padding:25px 0}}
 @media(max-width:430px){.cards{grid-template-columns:1fr 1fr}.gift-top{height:105px}.gift-body{padding:11px}.gift p{font-size:11px}.gift h3{font-size:17px}.hero{padding-top:32px}}
 </style>
@@ -54,12 +57,16 @@
 </main>
 <footer class="footer shell">Met liefde,<br><span>JONATHAN &amp; MARIJKE</span></footer>
 <div class="toast" id="toast" role="status"></div>
+
+<div class="modal-backdrop" id="gift-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal"><button class="modal-close" id="modal-close" type="button" aria-label="Sluiten">×</button><div class="eyebrow">Een mooie keuze</div><h2 id="modal-title">Dit cadeau geef ik</h2><p>Vul je e-mailadres in. Na bevestiging ontvang je een e-mail met je gekozen cadeau.</p><form id="gift-form"><label for="guest-email">E-mailadres</label><input id="guest-email" type="email" autocomplete="email" required maxlength="254" placeholder="jouw@email.nl"><div class="modal-error" id="modal-error" aria-live="polite"></div><div class="modal-actions"><button id="modal-cancel" type="button">Annuleren</button><button class="primary" id="modal-confirm" type="submit">Bevestigen</button></div></form></div></div>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getDatabase, ref, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import emailjs from "https://esm.sh/@emailjs/browser@4";
 
-// Vul hier de Firebase-webconfig in volgens SETUP.md. Laat deze velden niet leeg.
+// Firebase-configuratie.
 const firebaseConfig = {
   apiKey: "AIzaSyDyIzUR-kyME3xEE504vqo9sfbPC_t8_v0",
   authDomain: "our-wedding-wishes-jm.firebaseapp.com",
@@ -69,6 +76,8 @@ const firebaseConfig = {
   messagingSenderId: "364197014599",
   appId: "1:364197014599:web:331127728b66cf31cc1562"
 };
+// Vul deze drie waarden in nadat EmailJS is ingesteld (zie SETUP.md).
+const emailConfig={serviceId:"VUL_HIER_SERVICE_ID_IN",templateId:"VUL_HIER_TEMPLATE_ID_IN",publicKey:"VUL_HIER_PUBLIC_KEY_IN"};
 const gifts = [
  {id:"servies",category:"Our Home",title:"Een mooi servies",description:"Voor lange avonden tafelen met familie en vrienden."},
  {id:"glaswerk",category:"Our Home",title:"Bijzonder glaswerk",description:"Om samen te proosten op alle mooie momenten."},
@@ -94,7 +103,27 @@ uitstapje:'<path d="M3 18 9 5l4 8 3-5 5 10H3ZM9 5l2-2M16 8l2-3"/>',
 reis:'<path d="M3 12h18M12 3v18M5 5l14 14M19 5 5 19"/>'
 };
 const list=document.getElementById("gift-list"),statusEl=document.getElementById("status"),setupEl=document.getElementById("setup");
-const checked={};let database=null,ready=false;
+const checked={};let database=null,ready=false,selectedGift=null;
+const modalEl=document.getElementById("gift-modal"),emailInput=document.getElementById("guest-email"),modalError=document.getElementById("modal-error"),confirmButton=document.getElementById("modal-confirm");
+function openGiftModal(id){selectedGift=gifts.find(g=>g.id===id);if(!selectedGift)return;document.getElementById("modal-title").textContent=selectedGift.title;modalError.textContent="";emailInput.value="";modalEl.classList.add("open");emailInput.focus();}
+function closeGiftModal(){modalEl.classList.remove("open");selectedGift=null;confirmButton.disabled=false;confirmButton.textContent="Bevestigen";}
+document.getElementById("modal-close").addEventListener("click",closeGiftModal);
+document.getElementById("modal-cancel").addEventListener("click",closeGiftModal);
+modalEl.addEventListener("click",e=>{if(e.target===modalEl)closeGiftModal();});
+document.getElementById("gift-form").addEventListener("submit",async e=>{
+ e.preventDefault();if(!selectedGift||!database||!ready)return;
+ const email=emailInput.value.trim();if(!emailInput.checkValidity()||!email){modalError.textContent="Vul een geldig e-mailadres in.";return;}
+ if(Object.values(emailConfig).some(v=>v.startsWith("VUL_HIER"))){modalError.textContent="De e-mailbevestiging is nog niet ingesteld. Probeer het later opnieuw.";return;}
+ confirmButton.disabled=true;confirmButton.textContent="Even geduld…";modalError.textContent="";
+ const gift=selectedGift;
+ try{
+  const result=await runTransaction(ref(database,"wishes/"+gift.id),current=>current===true?undefined:true);
+  if(!result.committed){modalError.textContent="Dit cadeau is inmiddels door iemand anders afgestreept. Kies gerust een ander cadeau.";confirmButton.disabled=false;confirmButton.textContent="Bevestigen";return;}
+  checked[gift.id]=true;render();
+  try{await emailjs.send(emailConfig.serviceId,emailConfig.templateId,{to_email:email,gift_name:gift.title,guest_email:email},emailConfig.publicKey);closeGiftModal();toast("Dankjewel! Je ontvangt een bevestiging per e-mail.");}
+  catch(mailError){closeGiftModal();toast("Cadeau afgestreept, maar de e-mail kon niet worden verzonden. Neem contact met ons op.");console.error("EmailJS error:",mailError);}
+ }catch(error){modalError.textContent="Afstrepen is niet gelukt. Controleer je verbinding en probeer opnieuw.";confirmButton.disabled=false;confirmButton.textContent="Opnieuw proberen";console.error(error);}
+});
 function render(){
  const categories=[...new Set(gifts.map(g=>g.category))];
  list.innerHTML=categories.map(cat=>'<section><h3 class="category-title">'+cat+'</h3><div class="cards">'+gifts.filter(g=>g.category===cat).map(g=>{
@@ -104,18 +133,9 @@ function render(){
  const total=gifts.length,done=gifts.filter(g=>checked[g.id]===true).length;
  document.getElementById("count").textContent=done+" van "+total+" cadeaus afgestreept";
  document.getElementById("progress").style.width=(done/total*100)+"%";
- list.querySelectorAll("button[data-gift]").forEach(btn=>btn.addEventListener("click",()=>markGift(btn.dataset.gift)));
+ list.querySelectorAll("button[data-gift]").forEach(btn=>btn.addEventListener("click",()=>openGiftModal(btn.dataset.gift)));
 }
 function toast(message){const el=document.getElementById("toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
-async function markGift(id){
- if(!database||!ready||checked[id]===true)return;
- const btn=list.querySelector('[data-gift="'+id+'"]');if(btn)btn.disabled=true;
- try{
-  const result=await runTransaction(ref(database,"wishes/"+id),current=>current===true?undefined:true);
-  if(result.committed)toast("Dankjewel! Dit cadeau is afgestreept.");
-  else toast("Dit cadeau is inmiddels door iemand anders afgestreept.");
- }catch(error){toast("Afstrepen lukte niet. Probeer het nog eens.");if(btn)btn.disabled=false}
-}
 render();
 const configured=!firebaseConfig.apiKey.startsWith("VUL_HIER")&&!firebaseConfig.projectId.startsWith("VUL_HIER")&&!firebaseConfig.appId.startsWith("VUL_HIER")&&!firebaseConfig.databaseURL.includes("VUL_HIER");
 if(!configured){setupEl.style.display="block";statusEl.textContent="De gedeelde afstreepfunctie wordt nog ingesteld."; }
